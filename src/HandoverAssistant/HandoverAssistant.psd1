@@ -5,7 +5,7 @@
     Author            = 'Practice repository'
     Description       = 'Checks Markdown handover notes and reports on them.'
     PowerShellVersion = '5.1'
-    FunctionsToExport = @('ConvertFrom-HandoverNote', 'Get-HandoverNote', 'Test-HandoverNote', 'ConvertTo-HandoverReport')
+    FunctionsToExport = @('ConvertFrom-HandoverNote', 'Get-HandoverNote', 'Test-HandoverNote', 'ConvertTo-HandoverReport', 'Export-HandoverCsv')
     CmdletsToExport   = @()
     VariablesToExport = @()
     AliasesToExport   = @()
