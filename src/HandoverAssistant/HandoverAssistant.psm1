@@ -52,6 +52,21 @@ function Get-HandoverNote {
     $notes
 }
 
+function Get-HandoverOwner {
+    <#
+    .SYNOPSIS
+    Returns distinct owner names in alphabetical order.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Note
+    )
+    $Note | ForEach-Object { $_.Owner } |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+        Sort-Object -Unique
+}
+
 function Test-HandoverNote {
     <#
     .SYNOPSIS
@@ -107,4 +122,4 @@ function Export-HandoverCsv {
     $Note | Export-Csv -LiteralPath $OutputPath -NoTypeInformation -Encoding UTF8
 }
 
-Export-ModuleMember -Function ConvertFrom-HandoverNote, Get-HandoverNote, Test-HandoverNote, ConvertTo-HandoverReport, Export-HandoverCsv
+Export-ModuleMember -Function ConvertFrom-HandoverNote, Get-HandoverNote, Get-HandoverOwner, Test-HandoverNote, ConvertTo-HandoverReport, Export-HandoverCsv
