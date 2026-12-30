@@ -11,7 +11,7 @@ BeforeAll {
 Describe 'Get-HandoverNote' {
     BeforeAll {
         New-TestNote -Name 'a.md' -Id 'HN-1' -Title 'Coil: winding notes'
-        New-TestNote -Name 'b.md' -Id 'HN-2' -Owner 'Ann'
+        New-TestNote -Name 'b.md' -Id 'HN-2' -Owner 'Anna'
     }
 
     It 'reads every Markdown file in the folder' {
@@ -24,9 +24,18 @@ Describe 'Get-HandoverNote' {
         $notes[0].Title | Should -Be 'Coil: winding notes'
     }
 
+    It 'fails when the folder does not exist' {
+        { Get-HandoverNote -Path (Join-Path $TestDrive 'missing') } | Should -Throw
+    }
+
     It 'filters notes by owner' {
         $notes = Get-HandoverNote -Path $TestDrive -Owner 'Mette'
         $notes | Should -Not -BeNullOrEmpty
+        $notes | Should -HaveCount 1
+        $notes[0].Owner | Should -Be 'Mette'
+
+        $notes = Get-HandoverNote -Path $TestDrive -Owner 'Ann'
+        $notes | Should -BeNullOrEmpty
     }
 }
 
@@ -46,6 +55,11 @@ Describe 'Test-HandoverNote' {
         $finding = Test-HandoverNote -Note (New-NoteObject -Owner '')
         $finding.Rule | Should -Be 'RequiredField'
         $finding.Message | Should -Be 'Owner is missing'
+    }
+
+    It 'reports two notes that share an ID' {
+        $finding = Test-HandoverNote -Note (New-NoteObject), (New-NoteObject)
+        $finding.Rule | Should -Be 'UniqueId'
     }
 }
 

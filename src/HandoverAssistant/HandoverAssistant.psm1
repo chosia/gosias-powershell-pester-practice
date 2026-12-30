@@ -42,12 +42,12 @@ function Get-HandoverNote {
         [Parameter(Mandatory)] [string] $Path,
         [string] $Owner
     )
-    $notes = Get-ChildItem -LiteralPath $Path -Filter '*.md' -File -ErrorAction SilentlyContinue |
+    $notes = Get-ChildItem -LiteralPath $Path -Filter '*.md' -File -ErrorAction Stop |
         Sort-Object -Property Name |
         ConvertFrom-HandoverNote
 
     if ($Owner) {
-        $notes = $notes | Where-Object { $_.Owner -match $Owner }
+        $notes = $notes | Where-Object { $_.Owner -eq $Owner }
     }
     $notes
 }
@@ -73,6 +73,11 @@ function Test-HandoverNote {
             [pscustomobject]@{ File = $item.File; Rule = 'AllowedStatus'; Message = "Unknown status '$($item.Status)'" }
         }
     }
+
+    # Two notes with one ID make every cross-reference to that ID ambiguous.
+    $Note | Where-Object { $_.Id } | Group-Object -Property Id | Where-Object { $_.Count -gt 1 } | ForEach-Object {
+        [pscustomobject]@{ File = ($_.Group.File -join ', '); Rule = 'UniqueId'; Message = "ID '$($_.Name)' is used $($_.Count) times" }
+    }
 }
 
 function ConvertTo-HandoverReport {
@@ -94,17 +99,4 @@ function ConvertTo-HandoverReport {
     "<table>`n<tr><th>Id</th><th>Title</th><th>Owner</th><th>Status</th></tr>`n$($rows -join "`n")`n</table>"
 }
 
-function Export-HandoverCsv {
-    <#
-    .SYNOPSIS
-    Saves notes to a CSV file.
-    #>
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)] [object[]] $Note,
-        [Parameter(Mandatory)] [string] $OutputPath
-    )
-    $Note | Export-Csv -LiteralPath $OutputPath -NoTypeInformation -Encoding UTF8
-}
-
-Export-ModuleMember -Function ConvertFrom-HandoverNote, Get-HandoverNote, Test-HandoverNote, ConvertTo-HandoverReport, Export-HandoverCsv
+Export-ModuleMember -Function ConvertFrom-HandoverNote, Get-HandoverNote, Test-HandoverNote, ConvertTo-HandoverReport
