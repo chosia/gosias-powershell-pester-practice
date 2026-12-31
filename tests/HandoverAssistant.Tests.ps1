@@ -61,6 +61,12 @@ Describe 'Test-HandoverNote' {
         $finding = Test-HandoverNote -Note (New-NoteObject), (New-NoteObject)
         $finding.Rule | Should -Be 'UniqueId'
     }
+
+    It 'reports an unknown status' -ForEach 'done', 'final' {
+        $finding = Test-HandoverNote -Note (New-NoteObject -Status $_)
+        $finding.Rule | Should -Be 'AllowedStatus'
+        $finding.Message | Should -Be "Unknown status '$($_)'"
+    }
 }
 
 Describe 'ConvertTo-HandoverReport' {

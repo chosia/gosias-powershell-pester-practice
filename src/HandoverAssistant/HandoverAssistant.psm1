@@ -52,6 +52,21 @@ function Get-HandoverNote {
     $notes
 }
 
+function Get-HandoverOwner {
+    <#
+    .SYNOPSIS
+    Returns distinct owner names in alphabetical order.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Note
+    )
+    $Note | ForEach-Object { $_.Owner } |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+        Sort-Object -Unique
+}
+
 function Test-HandoverNote {
     <#
     .SYNOPSIS
@@ -99,4 +114,4 @@ function ConvertTo-HandoverReport {
     "<table>`n<tr><th>Id</th><th>Title</th><th>Owner</th><th>Status</th></tr>`n$($rows -join "`n")`n</table>"
 }
 
-Export-ModuleMember -Function ConvertFrom-HandoverNote, Get-HandoverNote, Test-HandoverNote, ConvertTo-HandoverReport
+Export-ModuleMember -Function ConvertFrom-HandoverNote, Get-HandoverNote, Get-HandoverOwner, Test-HandoverNote, ConvertTo-HandoverReport
