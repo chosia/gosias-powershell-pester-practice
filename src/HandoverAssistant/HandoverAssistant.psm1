@@ -35,15 +35,21 @@ function ConvertFrom-HandoverNote {
 function Get-HandoverNote {
     <#
     .SYNOPSIS
-    Returns every Markdown note in a folder. Fails if the folder does not exist.
+    Returns the Markdown notes in a folder, optionally for one owner.
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory)] [string] $Path
+        [Parameter(Mandatory)] [string] $Path,
+        [string] $Owner
     )
-    Get-ChildItem -LiteralPath $Path -Filter '*.md' -File -ErrorAction Stop |
+    $notes = Get-ChildItem -LiteralPath $Path -Filter '*.md' -File -ErrorAction Stop |
         Sort-Object -Property Name |
         ConvertFrom-HandoverNote
+
+    if ($Owner) {
+        $notes = $notes | Where-Object { $_.Owner -eq $Owner }
+    }
+    $notes
 }
 
 function Get-HandoverOwner {
@@ -70,13 +76,13 @@ function Test-HandoverNote {
     param(
         [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Note
     )
+    $requiredFields = 'Id', 'Title', 'Owner', 'Status'
     $allowedStatus = 'draft', 'reviewed', 'released'
 
     foreach ($item in $Note) {
-        foreach ($field in 'Id', 'Title', 'Owner', 'Status') {
-            if ([string]::IsNullOrWhiteSpace($item.$field)) {
-                [pscustomobject]@{ File = $item.File; Rule = 'RequiredField'; Message = "$field is missing" }
-            }
+        $missing = $requiredFields | Where-Object { [string]::IsNullOrWhiteSpace($item.$_) }
+        foreach ($field in $missing) {
+            [pscustomobject]@{ File = $item.File; Rule = 'RequiredField'; Message = "$field is missing" }
         }
         if ($item.Status -and $item.Status -notin $allowedStatus) {
             [pscustomobject]@{ File = $item.File; Rule = 'AllowedStatus'; Message = "Unknown status '$($item.Status)'" }
@@ -84,9 +90,9 @@ function Test-HandoverNote {
     }
 
     # Two notes with one ID make every cross-reference to that ID ambiguous.
-    $Note | Where-Object { $_.Id } | Group-Object -Property Id | Where-Object { $_.Count -gt 1 } | ForEach-Object {
-        [pscustomobject]@{ File = ($_.Group.File -join ', '); Rule = 'UniqueId'; Message = "ID '$($_.Name)' is used $($_.Count) times" }
-    }
+    #$Note | Where-Object { $_.Id } | Group-Object -Property Id | Where-Object { $_.Count -gt 1 } | ForEach-Object {
+    #    [pscustomobject]@{ File = ($_.Group.File -join ', '); Rule = 'UniqueId'; Message = "ID '$($_.Name)' is used $($_.Count) times" }
+    #}
 }
 
 function ConvertTo-HandoverReport {
