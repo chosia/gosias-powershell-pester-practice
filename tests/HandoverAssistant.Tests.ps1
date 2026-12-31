@@ -27,6 +27,30 @@ Describe 'Get-HandoverNote' {
     It 'fails when the folder does not exist' {
         { Get-HandoverNote -Path (Join-Path $TestDrive 'missing') } | Should -Throw
     }
+
+    Context 'with -Owner' {
+        BeforeAll {
+            New-TestNote -Name 'c.md' -Id 'HN-3' -Owner 'Anna'
+        }
+
+        It 'returns only notes whose whole owner name matches' {
+            $notes = @(Get-HandoverNote -Path $TestDrive -Owner 'Ann')
+            $notes.Id | Should -Be @('HN-2')
+        }
+
+        It 'ignores case' {
+            $notes = @(Get-HandoverNote -Path $TestDrive -Owner 'ann')
+            $notes.Id | Should -Be @('HN-2')
+        }
+
+        It 'treats wildcard characters as plain text' {
+            Get-HandoverNote -Path $TestDrive -Owner 'Ann*' | Should -BeNullOrEmpty
+        }
+
+        It 'rejects an empty owner instead of returning every note' {
+            { Get-HandoverNote -Path $TestDrive -Owner '' } | Should -Throw -ErrorId 'ParameterArgumentValidationError*'
+        }
+    }
 }
 
 Describe 'Test-HandoverNote' {
