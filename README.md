@@ -6,6 +6,7 @@ All notes are invented. Two of them break rules on purpose.
 ```powershell
 Import-Module ./src/HandoverAssistant/HandoverAssistant.psd1 -Force
 $notes = Get-HandoverNote -Path ./notes
+Get-HandoverNote -Path ./notes -Owner 'Mette'   # only one owner's notes
 Test-HandoverNote -Note $notes
 ./tools/Invoke-Checks.ps1
 ```

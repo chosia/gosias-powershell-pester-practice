@@ -36,14 +36,18 @@ function Get-HandoverNote {
     <#
     .SYNOPSIS
     Returns every Markdown note in a folder. Fails if the folder does not exist.
+    .PARAMETER Owner
+    Returns only notes with exactly this owner, ignoring case. Wildcards are not expanded.
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory)] [string] $Path
+        [Parameter(Mandatory)] [string] $Path,
+        [ValidateNotNullOrEmpty()] [string] $Owner
     )
     Get-ChildItem -LiteralPath $Path -Filter '*.md' -File -ErrorAction Stop |
         Sort-Object -Property Name |
-        ConvertFrom-HandoverNote
+        ConvertFrom-HandoverNote |
+        Where-Object { -not $PSBoundParameters.ContainsKey('Owner') -or $_.Owner -eq $Owner }
 }
 
 function Get-HandoverOwner {

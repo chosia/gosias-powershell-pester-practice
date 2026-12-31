@@ -27,6 +27,19 @@ Describe 'Get-HandoverNote' {
     It 'fails when the folder does not exist' {
         { Get-HandoverNote -Path (Join-Path $TestDrive 'missing') } | Should -Throw
     }
+
+    It 'returns only notes of the given owner, ignoring case' -ForEach 'Ann', 'ann' {
+        $notes = @(Get-HandoverNote -Path $TestDrive -Owner $_)
+        $notes.Id | Should -Be @('HN-2')
+    }
+
+    It 'returns nothing when no owner matches exactly' -ForEach 'An', 'A*', 'Nobody' {
+        Get-HandoverNote -Path $TestDrive -Owner $_ | Should -BeNullOrEmpty
+    }
+
+    It 'rejects an empty owner' {
+        { Get-HandoverNote -Path $TestDrive -Owner '' } | Should -Throw
+    }
 }
 
 Describe 'Test-HandoverNote' {
