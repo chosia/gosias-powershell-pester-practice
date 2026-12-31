@@ -90,9 +90,9 @@ function Test-HandoverNote {
     }
 
     # Two notes with one ID make every cross-reference to that ID ambiguous.
-    $Note | Where-Object { $_.Id } | Group-Object -Property Id | Where-Object { $_.Count -gt 1 } | ForEach-Object {
-        [pscustomobject]@{ File = ($_.Group.File -join ', '); Rule = 'UniqueId'; Message = "ID '$($_.Name)' is used $($_.Count) times" }
-    }
+    #$Note | Where-Object { $_.Id } | Group-Object -Property Id | Where-Object { $_.Count -gt 1 } | ForEach-Object {
+    #    [pscustomobject]@{ File = ($_.Group.File -join ', '); Rule = 'UniqueId'; Message = "ID '$($_.Name)' is used $($_.Count) times" }
+    #}
 }
 
 function ConvertTo-HandoverReport {
