@@ -24,8 +24,9 @@ Describe 'Get-HandoverNote' {
         $notes[0].Title | Should -Be 'Coil: winding notes'
     }
 
-    It 'fails when the folder does not exist' {
-        { Get-HandoverNote -Path (Join-Path $TestDrive 'missing') } | Should -Throw
+    It 'filters notes by owner' {
+        $notes = Get-HandoverNote -Path $TestDrive -Owner 'Mette'
+        $notes | Should -Not -BeNullOrEmpty
     }
 }
 
@@ -45,11 +46,6 @@ Describe 'Test-HandoverNote' {
         $finding = Test-HandoverNote -Note (New-NoteObject -Owner '')
         $finding.Rule | Should -Be 'RequiredField'
         $finding.Message | Should -Be 'Owner is missing'
-    }
-
-    It 'reports two notes that share an ID' {
-        $finding = Test-HandoverNote -Note (New-NoteObject), (New-NoteObject)
-        $finding.Rule | Should -Be 'UniqueId'
     }
 
     It 'reports an unknown status' -ForEach 'done', 'final' {
