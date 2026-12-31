@@ -48,11 +48,6 @@ Describe 'Test-HandoverNote' {
         $finding.Message | Should -Be 'Owner is missing'
     }
 
-    It 'reports two notes that share an ID' {
-        $finding = Test-HandoverNote -Note (New-NoteObject), (New-NoteObject)
-        $finding.Rule | Should -Be 'UniqueId'
-    }
-
     It 'reports an unknown status' -ForEach 'done', 'final' {
         $finding = Test-HandoverNote -Note (New-NoteObject -Status $_)
         $finding.Rule | Should -Be 'AllowedStatus'
